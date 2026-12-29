@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=664f0d30d0e92910f908c3d36fbf402974bfe5198249554894ddc00f3e872ccc -->
+<!-- phil-dev source-sha256=80f148ac246fd0e5d3dce90f64b15d5f2e48da08ee75ced1cc82ab88b24e90ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,41 @@
 Tous les changements notables de `phil/series-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-29
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/follow-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2.5.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/series.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` n'a plus la progression d'`Ann`, et effacer l'une n'efface plus les lectures et les débuts
+  de l'autre ; l'article `a` ne passe plus pour l'article `A` : ces colonnes ne fixaient aucune collation, si bien
+  qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore : enregistrer une lecture ou un début pour le second des deux lève la
+  `UniqueConstraintViolationException` de Doctrine quand le premier l'a.
 
 ## 0.2.1-alpha - 2026-12-22
 
